@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPI Pay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: rgba(255,255,255,0.07);
+      --accent: #7c6dfa;
+      --accent2: #fa6d9f;
+      --text: #f0f0f5;
+      --muted: #6b6b80;
+      --success: #4ade80;
+      --gpay: #4285F4;
+      --phonepe: #5f259f;
+      --paytm: #002970;
+      --bhim: #00529B;
+      --any: #1a1a2e;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,109,250,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(250,109,159,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .logo-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 28px;
+      box-shadow: 0 8px 32px rgba(124,109,250,0.3);
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 40%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 16px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.2s; }
+
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Input */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .input-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,109,250,0.15);
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    /* Amount display */
+    .amount-display {
+      text-align: center;
+      padding: 10px 0 4px;
+    }
+
+    .amount-display .currency {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .amount-display .currency span {
+      font-size: 24px;
+      opacity: 0.6;
+      -webkit-text-fill-color: rgba(255,255,255,0.5);
+      margin-right: 2px;
+    }
+
+    /* Pay buttons */
+    .pay-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pay-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 13px 14px;
+      transition: all 0.2s;
+      text-align: left;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pay-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .pay-btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.15); }
+    .pay-btn:active { transform: scale(0.98); }
+
+    .pay-btn .app-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      font-weight: bold;
+    }
+
+    .pay-btn .btn-text { line-height: 1.2; }
+    .pay-btn .btn-label { font-size: 11px; color: var(--muted); display: block; }
+
+    /* App specific colors */
+    .btn-gpay .app-icon    { background: #4285F4; }
+    .btn-phonepe .app-icon { background: #5f259f; }
+    .btn-paytm .app-icon   { background: #002970; }
+    .btn-bhim .app-icon    { background: #00529B; }
+
+    .btn-any {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(124,109,250,0.15), rgba(250,109,159,0.1));
+      border-color: rgba(124,109,250,0.3);
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-any:hover { border-color: rgba(124,109,250,0.5); background: linear-gradient(135deg, rgba(124,109,250,0.2), rgba(250,109,159,0.15)); }
+    .btn-any .app-icon { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+
+    /* Status */
+    .status-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .status-box.show { display: flex; }
+    .status-box.loading { background: rgba(124,109,250,0.1); border: 1px solid rgba(124,109,250,0.25); color: var(--accent); }
+    .status-box.success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); color: var(--success); }
+    .status-box.error   { background: rgba(250,109,159,0.1); border: 1px solid rgba(250,109,159,0.25); color: var(--accent2); }
+
+    .status-icon { font-size: 18px; flex-shrink: 0; }
+
+    /* Spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(124,109,250,0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* QR Fallback */
+    .qr-fallback {
+      text-align: center;
+      padding: 20px 0 8px;
+      display: none;
+    }
+
+    .qr-fallback.show { display: block; }
+
+    .qr-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .qr-box img { display: block; width: 160px; height: 160px; }
+
+    .qr-fallback p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Info */
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      justify-content: center;
+      margin-top: 20px;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Pulse dot */
+    .pulse {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 380px) {
+      .pay-grid { grid-template-columns: 1fr; }
+      .btn-any  { grid-column: 1; }
+      .amount-display .currency { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-ring">₹</div>
+    <h1>UPI DeepLink Test</h1>
+    <p class="subtitle">Test UPI intent links on Android Chrome</p>
+  </div>
+
+  <!-- Config Card -->
+  <div class="card">
+    <div class="label">Payment Details</div>
+    <div class="input-row">
+      <div class="input-wrap">
+        <input type="text" id="upi_id" placeholder="yourname@upi" value="" />
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-wrap" style="flex:1.5">
+        <input type="text" id="payer_name" placeholder="Your Name" value="" />
+      </div>
+      <div class="input-wrap" style="flex:1">
+        <input type="number" id="amount" placeholder="Amount" value="1" min="1" />
+      </div>
+    </div>
+    <div class="amount-display">
+      <div class="currency"><span>₹</span><span id="amt_preview">1</span></div>
+    </div>
+  </div>
+
+  <!-- Pay Card -->
+  <div class="card">
+    <div class="label">Pay With</div>
+
+    <div class="pay-grid">
+      <button class="pay-btn btn-gpay" onclick="triggerPay('gpay')">
+        <div class="app-icon">G</div>
+        <div class="btn-text">
+          Google Pay
+          <span class="btn-label">GPay UPI</span>
+        </div>
+      </button>
+
+      <button class="pay-btn btn-phonepe" onclick="triggerPay('phonepe')">
+        <div class="app-icon">Pe</div>
+        <div class="btn-text">
+          PhonePe
+          <span class="btn-label">UPI Intent</span>
+        </div>
+      </button>
+
+      <button class="pay-btn btn-paytm" onclick="triggerPay('paytm')">
+        <div class="app-icon">P</div>
+        <div class="btn-text">
+          Paytm
+          <span class="btn-label">UPI Intent</span>
+        </div>
+      </button>
+
+      <button class="pay-btn btn-bhim" onclick="triggerPay('bhim')">
+        <div class="app-icon">B</div>
+        <div class="btn-text">
+          BHIM
+          <span class="btn-label">NPCI UPI</span>
+        </div>
+      </button>
+
+      <button class="pay-btn btn-any" onclick="triggerPay('any')">
+        <div class="app-icon">⚡</div>
+        <div class="btn-text">
+          Any UPI App
+          <span class="btn-label">Let Android choose</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Status -->
+    <div class="status-box loading" id="status_loading">
+      <div class="spinner"></div>
+      <span>Opening UPI app... waiting for response</span>
+    </div>
+    <div class="status-box success" id="status_success">
+      <span class="status-icon">✅</span>
+      <span>App opened successfully! Complete payment there.</span>
+    </div>
+    <div class="status-box error" id="status_error">
+      <span class="status-icon">⚠️</span>
+      <span id="error_msg">App not found or not installed. Scan QR below.</span>
+    </div>
+
+    <!-- QR Fallback -->
+    <div class="qr-fallback" id="qr_fallback">
+      <div class="divider"><span>Or scan QR</span></div>
+      <div class="qr-box">
+        <img id="qr_img" src="" alt="UPI QR Code" />
+      </div>
+      <p>Scan with any UPI app to pay</p>
+    </div>
+  </div>
+
+  <!-- Info row -->
+  <div class="info-row">
+    <div class="pulse"></div>
+    <span>Works on Android Chrome with HTTPS · iOS shows QR only</span>
+  </div>
+
+</div>
+
+<script>
+  // ─── Config ───────────────────────────────────────────────
+  const APPS = {
+    gpay:    { pkg: 'com.google.android.apps.nbu.paisa.user', store: 'com.google.android.apps.nbu.paisa.user', name: 'Google Pay' },
+    phonepe: { pkg: 'com.phonepe.app',                        store: 'com.phonepe.app',                        name: 'PhonePe'     },
+    paytm:   { pkg: 'net.one97.paytm',                        store: 'net.one97.paytm',                        name: 'Paytm'       },
+    bhim:    { pkg: 'in.org.npci.upiapp',                     store: 'in.org.npci.upiapp',                     name: 'BHIM'        },
+    any:     { pkg: null,                                      store: null,                                     name: 'UPI App'     }
+  };
+
+  // ─── Live amount preview ───────────────────────────────────
+  document.getElementById('amount').addEventListener('input', function() {
+    document.getElementById('amt_preview').textContent = this.value || '0';
+  });
+
+  // ─── Helpers ──────────────────────────────────────────────
+  function getInputs() {
+    return {
+      upiId:  document.getElementById('upi_id').value.trim(),
+      name:   document.getElementById('payer_name').value.trim() || 'Merchant',
+      amount: document.getElementById('amount').value.trim() || '1'
+    };
+  }
+
+  function validate(inputs) {
+    if (!inputs.upiId) { showError('Please enter a UPI ID first!'); return false; }
+    if (!inputs.upiId.includes('@')) { showError('UPI ID must contain @  e.g. name@upi'); return false; }
+    return true;
+  }
+
+  function buildIntentUrl(inputs, app) {
+    const txnId  = 'TXN' + Date.now();
+    const params = [
+      'pa=' + encodeURIComponent(inputs.upiId),
+      'pn=' + encodeURIComponent(inputs.name),
+      'am=' + inputs.amount,
+      'cu=INR',
+      'tr=' + txnId,
+      'tn=' + encodeURIComponent('Payment')
+    ].join('&');
+
+    if (!app.pkg) {
+      // Generic — works on non-Chrome browsers too
+      return 'upi://pay?' + params;
+    }
+
+    const fallback = encodeURIComponent('https://play.google.com/store/apps/details?id=' + app.store);
+    return `intent://pay?${params}#Intent;scheme=upi;package=${app.pkg};S.browser_fallback_url=${fallback};end`;
+  }
+
+  function buildQrUrl(inputs) {
+    const upiStr = `upi://pay?pa=${encodeURIComponent(inputs.upiId)}&pn=${encodeURIComponent(inputs.name)}&am=${inputs.amount}&cu=INR`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiStr)}`;
+  }
+
+  // ─── Status helpers ───────────────────────────────────────
+  function hideAll() {
+    ['status_loading','status_success','status_error'].forEach(id => {
+      document.getElementById(id).classList.remove('show');
+    });
+  }
+
+  function showLoading() { hideAll(); document.getElementById('status_loading').classList.add('show'); }
+  function showSuccess() { hideAll(); document.getElementById('status_success').classList.add('show'); }
+  function showError(msg) {
+    hideAll();
+    document.getElementById('error_msg').textContent = msg || 'App not found. Scan QR below.';
+    document.getElementById('status_error').classList.add('show');
+  }
+
+  function showQR(inputs) {
+    const qr = document.getElementById('qr_fallback');
+    const img = document.getElementById('qr_img');
+    img.src = buildQrUrl(inputs);
+    qr.classList.add('show');
+  }
+
+  // ─── Main trigger ─────────────────────────────────────────
+  function triggerPay(appKey) {
+    const inputs = getInputs();
+    if (!validate(inputs)) return;
+
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const isIOS     = /iphone|ipad/i.test(navigator.userAgent);
+    const app       = APPS[appKey];
+
+    // iOS — just show QR, no deeplink support
+    if (isIOS) {
+      showError('iOS does not support UPI deeplinks. Scan QR instead.');
+      showQR(inputs);
+      return;
+    }
+
+    // Desktop — show QR
+    if (!isAndroid) {
+      showError('UPI deeplinks only work on Android. Scan QR on your phone.');
+      showQR(inputs);
+      return;
+    }
+
+    // Android — fire intent
+    const url = buildIntentUrl(inputs, app);
+    let appOpened = false;
+
+    showLoading();
+    document.getElementById('qr_fallback').classList.remove('show');
+
+    // Visibility trick — if page hides, app opened
+    function onVisChange() {
+      if (document.hidden) {
+        appOpened = true;
+        showSuccess();
+        document.removeEventListener('visibilitychange', onVisChange);
+      }
+    }
+    document.addEventListener('visibilitychange', onVisChange);
+
+    // Fire the intent
+    window.location.href = url;
+
+    // After 2.5s — if still here, app didn't open
+    setTimeout(() => {
+      document.removeEventListener('visibilitychange', onVisChange);
+      if (!appOpened) {
+        showError(app.name + ' app not found or could not open. Scan QR below.');
+        showQR(inputs);
+      }
+    }, 2500);
+  }
+</script>
+</body>
+</html>
